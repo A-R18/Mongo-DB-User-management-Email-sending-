@@ -3,7 +3,9 @@ import bcrypt from "bcrypt";
 import sendVerificationEmail from "../services/mailService.js";
 const insertUserData = async (req, res) => {
     try {
-        const { u_name, u_mail, u_pass, u_dob, u_addr, u_contact, email_token, city } = req?.body;
+        
+        const { u_name, u_mail, u_pass, u_dob, u_addr, u_contact, email_token, city, role_id } = req?.body;
+        
 
         const userDataMatch = {
             name: u_name,
@@ -12,10 +14,10 @@ const insertUserData = async (req, res) => {
             DOB: u_dob,
             address: u_addr,
             ph_no: u_contact,
-            email_ver_token: email_token,
-            city_ID: city
+            city_ID: city,
+            role_ID: role_id
         }
-
+       
         const user = new User(userDataMatch);
         const { rawToken, hashedToken, tokenExpiry } = await user.generateEmailTokens(20);
         const subject = "EMAIL VERIFICATION!";
@@ -25,17 +27,17 @@ const insertUserData = async (req, res) => {
         user.email_ver_token_expiry = tokenExpiry;
         await sendVerificationEmail(user.email, rawToken, link, user.name, subject, message);
         await user.save();
-
         return res.status(201).json({ message: "User created!" });
 
     } catch (error) {
         return res.status(400).json({ message: error.message, stackTrace: error.stack });
     }
+
 }
 
 const showAllUsers = async (req, res) => {
     try {
-        console.log(isNaN(parseInt(req.query.page)));
+        
         let page;
         const limit = 10;
         const firstPage = 1;
@@ -86,7 +88,7 @@ const updateUser = async (req, res) => {
         const userID = req.body._id;
         const { u_name, u_mail, u_pass, u_dob, u_addr, u_contact } = req?.body;
         const userFetched = await User.findOne({ _id: userID });
-        // console.log(userFetched.name);
+        
         if (!userFetched) {
             return res.status(404).json({ message: "user doesn't exist" });
         }

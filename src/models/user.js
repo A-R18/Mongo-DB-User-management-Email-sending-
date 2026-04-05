@@ -45,6 +45,11 @@ const userSchema = new Schema({
         required: true
     },
 
+    role_ID: {
+        type: mongoose.Schema.Types.ObjectId, ref: "Role",
+        required: true
+    },
+
     ph_no: {
         type: String,
         min: 11,
@@ -92,7 +97,6 @@ const userSchema = new Schema({
 userSchema.pre("save", async function () {
     if (!this.isModified("password")) return;
     this.password = await bcrypt.hash(this.password, 10);
-    console.log("hashed-password:\n", this.password);
 });
 
 userSchema.pre("updateOne", async function () {

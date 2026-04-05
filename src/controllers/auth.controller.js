@@ -11,11 +11,9 @@ const logUserIn = async (req, res) => {
             return res.status(404).json({ message: "User not found!" });
         }
         const isVerifiedUser = userExists.is_verified;
-        // console.log("User verification status:\n",isVerifiedUser);
         if (!isVerifiedUser) {
             return res.status(402).json({ message: "please verify your email first" });
         }
-        console.log("User verification status: \n", isVerifiedUser);
         const passwordMatched = await bcrypt.compare(pass, userExists.password);
         if (passwordMatched) {
             const user = new User;
@@ -34,8 +32,6 @@ const logUserIn = async (req, res) => {
 const logUserOut = async (req, res) => {
     try {
         const user = await User.findOne({ _id: req.user.id });
-
-        console.log(user);
         if (user && user.is_active) {
             user.is_active = false;
             //This field is only for checking the online presence of user!
@@ -52,7 +48,6 @@ const logUserOut = async (req, res) => {
 
 const verifyEmail = async (req, res) => {
     try {
-        console.log("it runs\n");
         const { token } = req.query;
         if (!token) {
             return res.status(501).json({ alert: "no token provided in link!" })
@@ -106,12 +101,10 @@ const resetPasswordGet = async (req, res) => {
             return res.status(501).json({ alert: "no token provided in link!" })
         }
         const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
-        console.log("hashed Token: \n", hashedToken, "\n");
         const userFound = await User.findOne({
             forgot_pass_token: hashedToken,
             forgot_password_token_expiry: { $gt: new Date() }
         });
-        console.log("user is\n", userFound);
         if (!userFound) {
             return res.status(404).json({ message: "Invalid or expired reset token!" })
         }
@@ -126,7 +119,6 @@ const resetPasswordGet = async (req, res) => {
 const resetPasswordPost = async (req, res) => {
     try {
         const { pass, confirm_pass, token } = req.body;
-        console.log(pass === confirm_pass, "\n");
         if (pass === confirm_pass) {
             const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
             const user = await User.findOne({ forgot_pass_token: hashedToken, forgot_password_token_expiry: { $gt: new Date() } });
@@ -139,7 +131,7 @@ const resetPasswordPost = async (req, res) => {
         return res.status(404).json({ message: "passwords don't match!" });
 
     } catch (error) {
-        return res.status(400).json({ error: error.message, stackTrace: error.stack })
+        return res.status(400).json({ error: error.message, stackTrace: error.stack });
     }
 }
 
@@ -151,4 +143,3 @@ export {
     resetPasswordPost,
     resetPasswordGet
 }
-

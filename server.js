@@ -3,13 +3,14 @@ import dotenv from "dotenv";
 const app = express();
 app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
+dotenv.config();
 import systemRoutes from "./src/routes/genericRoutes.js";
 import userRoutes from "./src/routes/userRoutes.js";
 import cityRoutes from "./src/routes/cityRoutes.js";
-import employeeRoutes from "./src/routes/employeeRoutes.js"
-import departmentRoutes from "./src/routes/departmentRoutes.js"
+import employeeRoutes from "./src/routes/employeeRoutes.js";
+import departmentRoutes from "./src/routes/departmentRoutes.js";
+import rbacRoutes from "./src/routes/permissionsRoutes.js";
 import connectDB from "./src/config/dbConfig.js";
-dotenv.config();
 connectDB();
 const port = process.env.PORT;
 app.use("/app", systemRoutes);
@@ -17,6 +18,7 @@ app.use("/app/users", userRoutes);
 app.use("/app/city", cityRoutes);
 app.use("/app/employees", employeeRoutes);
 app.use("/app/department", departmentRoutes);
+app.use("/app/access-control", rbacRoutes);
 
 app.listen(port, () => {
     console.log(`Server is up on port ${port}`);

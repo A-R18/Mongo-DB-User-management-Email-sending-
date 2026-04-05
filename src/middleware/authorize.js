@@ -10,19 +10,20 @@ const authorizeUser = async (req, res, next) => {
     try {
         const rawPublicKey = await readPublicKey();
         const publickey = await importSPKI(rawPublicKey, "EdDSA");
-        console.log(publickey);
         const { payload } = await jwtVerify(tokenProvided, publickey);
-        const userFound = await User.findOne({ _id: payload.id.toString(), is_active: true });
+        const userFound = await User.findOne({ _id: payload.id.toString(), is_active: true }).populate("role_ID");
+
         if (!userFound) {
             return res.status(404).json({ alert: "Access not granted, please login!" });
         }
+
         req.user = {
             id: userFound._id.toString(),
             name: userFound.name,
             email: userFound.email,
-            contact: userFound.ph_no,
+            role_id: userFound.role_ID._id,
+            role: userFound.role_ID.role
         }
-        console.log("req.user Data is: \n", req.user);
         next();
     } catch (error) {
         return res.status(401).json({ error: error.message, message: "Invalid or expired token!" });

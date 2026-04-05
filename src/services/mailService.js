@@ -40,9 +40,12 @@ const sendVerificationEmail = async (to, token, defaultLink, name, subject, mess
             auth: {
                 user: process.env.MAIL_USERNAME,
                 pass: process.env.MAIL_PASSWORD
-            }
+            },
+            debug: true,
+            logger: true
         });
 
+    
         transporter.sendMail({
             from: process.env.MAIL_HOST,
             to,
@@ -50,6 +53,7 @@ const sendVerificationEmail = async (to, token, defaultLink, name, subject, mess
             html: emailHTML,
             text: emailText
         }).catch((error => console.error("Email was not delivered!\n", error.message)));
+        return true;
     } catch (error) {
         return { message: error.message, errorDetails: error };
 

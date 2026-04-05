@@ -26,7 +26,6 @@ const insertBulkCities = async (req, res) => {
     try {
         let cities = cityString.split(",");
         let citiesInserted;
-        console.log("length of cities array is\n", `${cities.length}`);
         for (const city of cities) {
             citiesInserted = await City.insertMany(cities.map(city => ({ city_name: city })), { ordered: false });
         }
