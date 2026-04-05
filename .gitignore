@@ -2,6 +2,7 @@
 node_modules
 users.json
 uploads
-keys
+private.pem
+public.pem
 file.json
 .gitignore
